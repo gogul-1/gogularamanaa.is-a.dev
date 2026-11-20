@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+import { strip } from '../data/site';
+const loop = [...strip, ...strip];
+---
+<div class="wrap strip">
+  <div class="strip-l">✻ tools I ship with</div>
+  <div class="marq" role="img" aria-label={`Tools: ${strip.map(([, t]) => t).join(', ')}`}>
+    <div class="marq-t" aria-hidden="true">
+      {loop.map(([i, t]) => <span class="lt"><Icon name={i} label={t} size={16} />{t}</span>)}
+    </div>
+  </div>
+</div>

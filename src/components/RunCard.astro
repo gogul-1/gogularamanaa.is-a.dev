@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import DocsVis from './vis/DocsVis.astro';
+import TestsVis from './vis/TestsVis.astro';
+import GatewayVis from './vis/GatewayVis.astro';
+import LedgerVis from './vis/LedgerVis.astro';
+import type { CaseStudy } from '../data/site';
+interface Props { cs: CaseStudy; link?: boolean }
+const { cs, link = true } = Astro.props;
+const labels = { docs: 'pipeline', tests: 'coverage', gateway: 'routing', ledger: 'app + architecture' };
+---
+<article class={`run ${cs.kind === 'a' ? '' : cs.kind}`} id={`r-${cs.slug}`}>
+  <div class="job"><span class="l"><span class="dot"></span>run #{cs.run} · {cs.org}</span><span class="tag">{cs.tag}</span></div>
+  <div class="run-in">
+    <h3>{link ? <a href={`/work/${cs.slug}`}>{cs.title}</a> : cs.title}</h3>
+    <p class="d">{cs.summary}</p>
+    <div class="vis">
+      <span class="vis-l">{labels[cs.visual]}</span>
+      {cs.visual === 'docs' && <DocsVis />}
+      {cs.visual === 'tests' && <TestsVis />}
+      {cs.visual === 'gateway' && <GatewayVis />}
+      {cs.visual === 'ledger' && <LedgerVis />}
+    </div>
+    <div class="tiles">{cs.tiles.map(([n, l]) => <div class="tile"><b>{n}</b><span>{l}</span></div>)}</div>
+    <div class="rf">
+      <div class="logos">{cs.logos.map(([i, t]) => <span class="lo" data-t={t} title={t}><Icon name={i} label={t} size={16} /></span>)}</div>
+      {cs.private ? <span class="priv">private client</span> : null}
+      {link && <a href={`/work/${cs.slug}`} aria-label={`Read case study: ${cs.title}`}>case study →</a>}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,14 @@
+---
+import { principles } from '../data/site';
+---
+<section id="how" class="reveal">
+  <div class="wrap">
+    <div class="sh"><div><div class="sk">✻ 05 · principles</div><h2>How I build AI systems for <em>production</em></h2><p class="intro">{principles.intro}</p></div></div>
+    <div class="pr-grid">
+      {principles.items.map((p, i) => (
+        <div class="pr"><span class="pr-n">{String(i + 1).padStart(2, '0')}</span><h3>{p.t}</h3><p>{p.d}</p><a class="pr-e" href={p.href}>in practice → {p.e}</a></div>
+      ))}
+      <div class="pr pr-q"><p>“{principles.quote}”</p><span class="pr-e">— what I keep coming back to</span></div>
+    </div>
+  </div>
+</section>

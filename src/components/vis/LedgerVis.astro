@@ -1,0 +1,18 @@
+---
+import Icon from '../Icon.astro';
+const rows = [['Customer A', '1,200'], ['Customer B', '850'], ['Customer C', '2,400'], ['Customer D', '600']];
+---
+<div class="v4">
+  <div class="phone" aria-label="Illustration with dummy data">
+    <div class="ph-h">Ledger <span>₹ due</span></div>
+    {rows.map(([c, a]) => <div class="row"><b>{c}</b><span>₹ {a}</span></div>)}
+    <span class="wm">DUMMY DATA</span>
+  </div>
+  <div class="arch">
+    <div class="a"><Icon name="android" size={16} />Android app <span class="mt">· React Native</span></div>
+    <div class="dn">↓</div>
+    <div class="a"><Icon name="fastapi" size={16} />FastAPI <span class="mt">· Cloud Run</span></div>
+    <div class="dn">↓</div>
+    <div class="a"><Icon name="postgresql" size={16} />PostgreSQL</div>
+  </div>
+</div>

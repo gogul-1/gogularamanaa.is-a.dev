@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+import { profile, now, scenarios, graphInfo } from '../data/site';
+---
+<div class="wrap hero" id="top">
+  <div>
+    <span class="pill"><i></i>{profile.availability}</span>
+    <h1>{profile.name}</h1>
+    <div class="roles"><span class="ai">{profile.role}</span><span class="amp">·</span><span class="au">{profile.focus}</span></div>
+    <p class="lede">{profile.lede}</p>
+    <div class="cc now">
+      <div class="cc-h"><span class="nowdot"></span> now <span class="r">{profile.location}</span></div>
+      <div class="nowl">
+        {now.map((n) => <div class="nr"><span class="nk">{n.k}</span><span>{n.v}</span></div>)}
+      </div>
+    </div>
+    <div class="ctas">
+      <a class="btn pri" href="#agent">✻ Ask my agent</a>
+      <a class="btn" href={profile.links.resume} download><Icon name="resume" label="CV" size={16} />Resume</a>
+      <a class="btn" href={profile.links.github} rel="me"><Icon name="github" size={16} />GitHub</a>
+      <a class="btn" href={profile.links.linkedin} rel="me"><Icon name="linkedin" size={16} />LinkedIn</a>
+    </div>
+    <div class="cert">
+      <Icon name="googlecloud" size={32} />
+      <div class="t">{profile.cert.title}<span>{profile.cert.name}</span></div>
+      <span class="v">✓ {profile.cert.valid}</span>
+    </div>
+  </div>
+
+  <div class="lg" id="lg">
+    <div class="lg-h">
+      <span class="l"><Icon name="langchain" size={14} />graph: whoami · <span id="runid">run #0001</span></span>
+      <span class="r"><span id="lgstat" aria-live="polite">● running</span><button class="replay" id="replay" aria-pressed="false">❚❚ pause</button></span>
+    </div>
+    <div class="lg-body">
+      <svg viewBox="0 0 420 350" id="gsvg" role="group" aria-label="Agent graph: input, parse, agents and retrieve, tests with a retry loop, output">
+        <path class="ed" id="e0" d="M210 50 V80" />
+        <path class="ed" id="e1a" d="M210 114 L120 150" />
+        <path class="ed" id="e1b" d="M210 114 L300 150" />
+        <path class="ed" id="e2a" d="M120 184 L190 220" />
+        <path class="ed" id="e2b" d="M300 184 L230 220" />
+        <path class="ed" id="e3" d="M210 254 V290" />
+        <path class="ed retry" id="er" d="M150 240 C 52 240, 22 200, 60 172" />
+        <text class="elab" x="14" y="250">retry on fail</text>
+        <g class="nd" data-id="input" tabindex="0" role="button" aria-label="input node"><rect x="150" y="16" width="120" height="34" rx="9" /><text x="210" y="37" text-anchor="middle">input</text></g>
+        <g class="nd" data-id="parse" tabindex="0" role="button" aria-label="parse node"><rect x="150" y="80" width="120" height="34" rx="9" /><text x="210" y="101" text-anchor="middle">parse</text></g>
+        <g class="nd" data-id="agents" tabindex="0" role="button" aria-label="agents node"><rect x="60" y="150" width="120" height="34" rx="9" /><text x="120" y="171" text-anchor="middle">agents ×3</text></g>
+        <g class="nd" data-id="retrieve" tabindex="0" role="button" aria-label="retrieve node"><rect x="240" y="150" width="120" height="34" rx="9" /><text x="300" y="171" text-anchor="middle">retrieve</text></g>
+        <g class="nd" data-id="tests" tabindex="0" role="button" aria-label="tests node"><rect x="150" y="220" width="120" height="34" rx="9" /><text x="210" y="241" text-anchor="middle" id="ttxt">tests</text></g>
+        <g class="nd" data-id="output" tabindex="0" role="button" aria-label="output node"><rect x="95" y="290" width="230" height="44" rx="11" /><text x="210" y="317" text-anchor="middle" id="otxt">output</text></g>
+        <circle class="pk" id="pk" r="4.5" cx="-20" cy="-20" />
+      </svg>
+      <div class="state"><div class="state-t">graph state</div><pre id="state"></pre></div>
+    </div>
+    <div class="lg-f" id="lgf"><span>Tap a node to see what it does in my work</span></div>
+  </div>
+</div>
+<script type="application/json" id="graph-data" set:html={JSON.stringify({ scenarios, info: graphInfo })} />
+<script>
+  import '../scripts/graph';
+</script>

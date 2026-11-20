@@ -1,0 +1,23 @@
+---
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const base = home ? '' : '/';
+const nav = [['top', 'start'], ['about', 'about'], ['work', 'work'], ['stack', 'stack'], ['agent', 'ask'], ['how', 'principles']];
+---
+<header>
+  <div class="wrap bar">
+    <a href="/" class="logo" aria-label="Home"><span class="spark" aria-hidden="true">✻</span>gogularamanaa<em>.run()</em></a>
+    <nav class="gnav" id="gnav" aria-label="Sections">
+      {nav.map(([id, label], i) => (
+        <>
+          {i > 0 && <span class="e" aria-hidden="true"></span>}
+          <a href={`${base}#${id}`} class:list={{ active: i === 0 }}>{label}</a>
+        </>
+      ))}
+    </nav>
+    <div class="hbtns">
+      <button class="kbtn" id="openPal" aria-label="Open command palette"><span class="lbl">commands</span><kbd>⌘K</kbd></button>
+      <button class="kbtn" id="theme" aria-label="Toggle light or dark theme">◐</button>
+    </div>
+  </div>
+</header>

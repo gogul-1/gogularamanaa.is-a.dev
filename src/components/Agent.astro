@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+import { agentKB } from '../data/site';
+---
+<section id="agent" class="reveal">
+  <div class="wrap agent">
+    <div>
+      <div class="sk">✻ 04 · ask</div>
+      <h2>Ask my <em>agent</em></h2>
+      <p>A small version of the systems I build at work: a tool-using RAG agent that answers only from this site, shows each step and cites its sources.</p>
+      <div class="feats">
+        <div class="feat"><span class="fi">✻</span><span><b>Shows its steps.</b> Every tool call and source is visible.</span></div>
+        <div class="feat"><span class="fi">[1]</span><span><b>Cites sources.</b> Click a citation to jump to that part of the site.</span></div>
+        <div class="feat"><span class="fi">⇄</span><span><b>Two depths.</b> Recruiter mode is short; engineer mode goes into the architecture.</span></div>
+        <div class="feat"><span class="fi">⚙</span><span><b>Takes actions.</b> It can hand you my resume or draft an email to me.</span></div>
+        <div class="feat"><span class="fi">✓</span><span><b>Evaluated.</b> Answers are checked for grounding in CI, like the rest of the site.</span></div>
+      </div>
+    </div>
+    <div class="chat">
+      <div class="chat-h">
+        <span class="l"><span class="av"><Icon name="claude" size={16} /></span><span><b>portfolio agent</b><small><i></i>online · RAG over this site</small></span></span>
+        <div class="seg" id="seg" role="group" aria-label="Answer depth"><button class="on" data-m="r" aria-pressed="true">recruiter</button><button data-m="e" aria-pressed="false">engineer</button></div>
+      </div>
+      <div class="chat-b" id="cb" aria-live="polite"><div class="empty"><Icon name="claude" size={26} />Ask anything about my work.<br />Try a suggestion below.</div></div>
+      <div class="sugg" id="sugg">
+        <button data-k="lg">What did he build with LangGraph?</button>
+        <button data-k="tf">How did he lead the test framework?</button>
+        <button data-k="gulf">Is he open to Gulf roles?</button>
+        <button data-k="cv">Send me his resume</button>
+      </div>
+      <form class="ask" id="askf"><input id="askin" placeholder="Ask about my work…" aria-label="Ask a question" /><button aria-label="Send">↑</button></form>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="agent-data" set:html={JSON.stringify(agentKB)} />
+<script>
+  import '../scripts/agent';
+</script>

@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/site';
+// Test counts are written by the CI job into src/data/test-report.json; fall back to "not run yet".
+let report: { total: number; passed: number; tags: Record<string, number> } | null = null;
+try { report = (await import('../data/test-report.json')).default; } catch { report = null; }
+if (report && !report.total) report = null;
+const tags = report ? Object.entries(report.tags) : [];
+const max = Math.max(1, ...tags.map(([, n]) => n));
+---
+<footer>
+  <div class="wrap">
+    <div class="rep" data-testid="test-report">
+      <div class="rep-h"><Icon name="githubactions" size={16} />github actions · portfolio / test.yml
+        <span class="r">{report ? (report.passed === report.total ? '● passing' : '● failing') : '○ not run yet'}</span></div>
+      <div class="rep-b">
+        <div class="score">{report ? `${report.passed}/${report.total}` : '—'}<small>tests passing</small></div>
+        <div class="tagbars">
+          {tags.map(([t, n]) => (
+            <div class="tb"><span>{t}</span><div class="t"><i style={`width:${(n / max) * 100}%`}></i></div><span>{n}</span></div>
+          ))}
+        </div>
+        <a class="btn" href="/report/index.html"><Icon name="playwright" size={16} />view report →</a>
+      </div>
+    </div>
+    <div class="fl">
+      <span class="l">© 2026 {profile.name} · designed, built and tested by me · {profile.domain}</span>
+      <span class="l">
+        <a href={profile.links.github} rel="me"><Icon name="github" size={14} />github</a>
+        <a href={profile.links.linkedin} rel="me"><Icon name="linkedin" size={14} />linkedin</a>
+        <a href={profile.links.email}><Icon name="gmail" size={14} />email</a>
+      </span>
+    </div>
+  </div>
+</footer>

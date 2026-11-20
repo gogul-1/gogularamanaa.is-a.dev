@@ -1,0 +1,13 @@
+---
+import Icon from '../Icon.astro';
+---
+<div class="v2-top"><span>modules under E2E test</span><b>15/15 ✓</b></div>
+<div class="matrix" data-matrix>
+  {Array.from({ length: 15 }, (_, i) => <span class="cell" title={`module ${i + 1}`}></span>)}
+</div>
+<div class="fw">
+  <div class="fwi"><Icon name="vitest" size={16} /><span><b>Vitest</b>frontend unit</span></div>
+  <div class="fwi"><Icon name="pytest" size={16} /><span><b>pytest</b>backend unit</span></div>
+  <div class="fwi"><Icon name="playwright" size={16} /><span><b>Playwright</b>end to end</span></div>
+</div>
+<div class="tagsr"><span>shared libs</span><span>tag rules enforced</span><span>2 projects</span></div>

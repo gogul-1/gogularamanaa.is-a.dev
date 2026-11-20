@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import { stack } from '../data/site';
+---
+<section id="stack" class="reveal">
+  <div class="wrap">
+    <div class="sh"><div><div class="sk">✻ 03 · stack</div><h2>What I use, grouped by job</h2></div><div class="tl"><span>only tools I've used hands-on · hover for where</span></div></div>
+    <div class="stack">
+      {stack.map((g) => (
+        <div class={`sg ${g.kind}`}>
+          <div class="sg-h"><h4><b>{g.mark}</b> {g.title}</h4><span class="n">{g.tools.length}</span></div>
+          <div class="tools">
+            {g.tools.map(([i, n, u, star]) => (
+              <div class:list={['tool-t', { star }]} data-u={u} tabindex="0"><Icon name={i} label={n} size={16} /><span>{n}</span></div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

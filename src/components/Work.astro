@@ -1,0 +1,15 @@
+---
+import RunCard from './RunCard.astro';
+import { work, alsoBuilt } from '../data/site';
+---
+<section id="work" class="reveal">
+  <div class="wrap">
+    <div class="sh"><div><div class="sk">✻ 02 · work</div><h2>Selected work</h2>
+      <p class="intro">Each case study walks through the problem, the architecture, the decisions and trade-offs, what went wrong, and the result.</p></div></div>
+    <div class="runs">{work.map((cs) => <RunCard cs={cs} />)}</div>
+    <div class="also">
+      <div class="sk">also built</div>
+      <ul>{alsoBuilt.map((a) => <li><b>{a.title}</b> <span class="mt">· {a.org}</span><span>{a.text}</span></li>)}</ul>
+    </div>
+  </div>
+</section>

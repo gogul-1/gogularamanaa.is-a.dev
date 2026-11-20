@@ -1,0 +1,10 @@
+---
+import { ICONS, iconSvg, monogram } from '../lib/icons';
+interface Props { name?: string; size?: number; label?: string }
+const { name = '', size = 16, label = '' } = Astro.props;
+const svg = name ? iconSvg(name) : null;
+const color = ICONS[name]?.color;
+---
+{svg
+  ? <span class:list={['ic', { mono: ICONS[name].src === 'si' && !color }]} style={`width:${size}px;height:${size}px;${color ? `--c:${color}` : ''}`} set:html={svg} />
+  : <span class="mg" style={`width:${size + 2}px;height:${size + 2}px`} aria-hidden="true">{monogram(label || name)}</span>}

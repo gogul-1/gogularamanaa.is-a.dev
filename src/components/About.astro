@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import { about } from '../data/site';
+---
+<section id="about" class="reveal">
+  <div class="wrap">
+    <div class="sh"><div><div class="sk">✻ 01 · about</div><h2>{about.title[0]}<em>{about.title[1]}</em>{about.title[2]}</h2></div></div>
+    <div class="about">
+      <p set:html={about.text} />
+      <div class="halves">
+        {about.halves.map((h) => (
+          <div class={`half ${h.kind}`}>
+            <div class="half-h"><div class="bubble"><Icon name={h.icon} size={22} /></div><h3>{h.title}<span>{h.sub}</span></h3></div>
+            <ul>{h.items.map(([i, t]) => <li><Icon name={i} label="3" size={14} />{t}</li>)}</ul>
+            <div class="big">{h.big}<span>{h.bigLabel}</span></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

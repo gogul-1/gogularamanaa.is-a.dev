@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="404 · Gogularamanaa S" description="Page not found.">
+  <div class="wrap nf">
+    <div class="nf-box">
+      <div class="nf-h">● portfolio.spec.ts</div>
+      <pre><span class="f">✗ expected page to exist</span>
+  received: <span class="s">404</span>
+
+  at {`${'{'}`}url{`${'}'}`}  <span class="d">(this one isn't in the graph)</span></pre>
+      <a class="btn pri" href="/">↻ re-run from home</a>
+    </div>
+  </div>
+</Base>
+<style>
+  .nf { padding: 14vh 24px; display: grid; place-items: center; }
+  .nf-box { width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+  .nf-h { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  pre { font-family: var(--mono); font-size: 14px; line-height: 1.8; padding: 18px 16px; white-space: pre-wrap; }
+  .f { color: var(--fail); } .s { color: var(--clay); } .d { color: var(--muted); }
+  .btn { margin: 0 16px 18px; }
+</style>
