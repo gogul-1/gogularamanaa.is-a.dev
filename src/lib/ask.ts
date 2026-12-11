@@ -8,7 +8,7 @@ export type Answer = { found: boolean; answer: string; sources: { id: string; la
 export const MAX_QUESTION = 300;
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
 /** Used once if the main model is overloaded, rate-limited or slow. */
-export const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
+export const FALLBACK_MODEL = 'gemini-3.6-flash';
 
 export function systemPrompt(mode: Mode): string {
   return [
@@ -61,14 +61,18 @@ export async function askGemini(question: string, mode: Mode, key: string, model
     body: JSON.stringify({
       system_instruction: { parts: [{ text: systemPrompt(mode) }] },
       contents: [{ role: 'user', parts: [{ text: question }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 400, responseMimeType: 'application/json', responseSchema },
+      // Low thinking keeps answers fast; thinking tokens count toward maxOutputTokens, so leave room for them.
+      generationConfig: { temperature: 0.2, maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json', responseSchema },
     }),
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new Error(`gemini ${res.status}`);
-  const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-  const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
-  return parseAnswer(text);
+  const data = (await res.json()) as { candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+  const c = data.candidates?.[0];
+  const text = c?.content?.parts?.filter((p) => !p.thought).map((p) => p.text ?? '').join('') ?? '';
+  const answer = parseAnswer(text);
+  if (!answer.found && c?.finishReason && c.finishReason !== 'STOP') console.warn(`gemini ${model} finished with ${c.finishReason}`);
+  return answer;
 }
 
 /** Small per-visitor limit. In-memory, so it is per server instance: a cost guard, not a security boundary. */
