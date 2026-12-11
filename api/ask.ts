@@ -1,7 +1,7 @@
 // Vercel Function: POST /api/ask {q, mode} → {found, answer, sources}.
 // Needs GEMINI_API_KEY in the Vercel project's environment variables (optional GEMINI_MODEL).
 // The site falls back to its scripted answers whenever this returns an error.
-import { askGemini, rateLimiter, validQuestion, DEFAULT_MODEL, type Mode } from '../src/lib/ask';
+import { askGemini, rateLimiter, validQuestion, DEFAULT_MODEL, type Mode } from '../src/lib/ask.js';
 
 declare const process: { env: Record<string, string | undefined> };
 const allow = rateLimiter();

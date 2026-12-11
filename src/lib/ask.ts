@@ -1,6 +1,6 @@
 // Core of the AI portfolio agent: prompt, Gemini call, output checks and rate limit.
 // Kept free of any server framework so it can be unit-tested; api/ask.ts is a thin wrapper.
-import { knowledgeText, sections, SECTION_IDS } from './knowledge';
+import { knowledgeText, sections, SECTION_IDS } from './knowledge.js';
 
 export type Mode = 'r' | 'e';
 export type Answer = { found: boolean; answer: string; sources: { id: string; label: string }[] };

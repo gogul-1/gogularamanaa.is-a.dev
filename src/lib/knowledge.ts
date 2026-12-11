@@ -1,7 +1,7 @@
 // Knowledge for the AI portfolio agent. Built only from data/site.ts (the approved content), so the
 // model can never be fed a fact that isn't already on the site. Each block carries the id of the page
 // section it came from; the model cites those ids and the UI turns them into clickable sources.
-import { profile, now, about, work, alsoBuilt, stack, principles } from '../data/site';
+import { profile, now, about, work, alsoBuilt, stack, principles } from '../data/site.js';
 
 export type Section = { id: string; label: string; text: string };
 
