@@ -1,7 +1,7 @@
 // Vercel Function: POST /api/ask {q, mode} → {found, answer, sources}.
-// Needs GEMINI_API_KEY in the Vercel project's environment variables (optional GEMINI_MODEL).
+// Needs GEMINI_API_KEY in the Vercel project's environment variables (optional GEMINI_MODEL, GEMINI_FALLBACK_MODEL).
 // The site falls back to its scripted answers whenever this returns an error.
-import { askGemini, rateLimiter, validQuestion, DEFAULT_MODEL, type Mode } from '../src/lib/ask.js';
+import { askWithFallback, rateLimiter, validQuestion, DEFAULT_MODEL, FALLBACK_MODEL, type Mode } from '../src/lib/ask.js';
 
 declare const process: { env: Record<string, string | undefined> };
 const allow = rateLimiter();
@@ -23,7 +23,7 @@ export default {
     const mode: Mode = body.mode === 'e' ? 'e' : 'r';
 
     try {
-      return json(await askGemini(body.q.trim(), mode, key, process.env.GEMINI_MODEL || DEFAULT_MODEL));
+      return json(await askWithFallback(body.q.trim(), mode, key, [process.env.GEMINI_MODEL || DEFAULT_MODEL, process.env.GEMINI_FALLBACK_MODEL || FALLBACK_MODEL]));
     } catch (e) {
       console.error('ask failed', e instanceof Error ? e.message : e);
       return json({ error: 'upstream' }, 502);

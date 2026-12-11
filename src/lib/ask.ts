@@ -7,6 +7,8 @@ export type Answer = { found: boolean; answer: string; sources: { id: string; la
 
 export const MAX_QUESTION = 300;
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
+/** Used once if the main model is overloaded, rate-limited or slow. */
+export const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
 
 export function systemPrompt(mode: Mode): string {
   return [
@@ -52,7 +54,7 @@ export function parseAnswer(raw: string): Answer {
   return { found: true, answer, sources: ids.map((id) => ({ id, label: labels.get(id)! })) };
 }
 
-export async function askGemini(question: string, mode: Mode, key: string, model = DEFAULT_MODEL, f: typeof fetch = fetch): Promise<Answer> {
+export async function askGemini(question: string, mode: Mode, key: string, model = DEFAULT_MODEL, f: typeof fetch = fetch, timeoutMs = 15_000): Promise<Answer> {
   const res = await f(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -61,7 +63,7 @@ export async function askGemini(question: string, mode: Mode, key: string, model
       contents: [{ role: 'user', parts: [{ text: question }] }],
       generationConfig: { temperature: 0.2, maxOutputTokens: 400, responseMimeType: 'application/json', responseSchema },
     }),
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new Error(`gemini ${res.status}`);
   const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
@@ -83,4 +85,16 @@ export function rateLimiter(limit = 8, windowMs = 60_000) {
 
 export function validQuestion(q: unknown): q is string {
   return typeof q === 'string' && q.trim().length > 0 && q.length <= MAX_QUESTION;
+}
+
+/** Main model first; on any failure, one try on the lighter backup model. Throws only if both fail. */
+export async function askWithFallback(question: string, mode: Mode, key: string, models = [DEFAULT_MODEL, FALLBACK_MODEL], f: typeof fetch = fetch): Promise<Answer> {
+  const [main, backup] = models;
+  try {
+    return await askGemini(question, mode, key, main, f, 10_000);
+  } catch (e) {
+    if (!backup || backup === main) throw e;
+    console.warn('main model failed, trying backup', e instanceof Error ? e.message : e);
+    return await askGemini(question, mode, key, backup, f, 9_000);
+  }
 }

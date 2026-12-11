@@ -104,7 +104,7 @@ async function askAI(q: string, key: string | null): Promise<boolean> {
   const th = add('<span class="spark spin">✻</span> Thinking…', 'think');
   let data: AI | null = null;
   try {
-    const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, mode }), signal: AbortSignal.timeout(20_000) });
+    const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, mode }), signal: AbortSignal.timeout(25_000) });
     if (res.ok) { const j = await res.json(); if (typeof j?.found === 'boolean' && Array.isArray(j.sources)) data = j; }
   } catch { /* fall through to the scripted agent */ }
   if (!data) { um.remove(); th.remove(); busy = false; return false; }

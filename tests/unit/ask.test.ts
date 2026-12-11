@@ -1,6 +1,6 @@
 // The AI agent must only answer from the site's content, cite real sections, and refuse otherwise.
 import { describe, expect, it, vi } from 'vitest';
-import { askGemini, parseAnswer, rateLimiter, systemPrompt, validQuestion, responseSchema } from '../../src/lib/ask';
+import { askGemini, askWithFallback, parseAnswer, rateLimiter, systemPrompt, validQuestion, responseSchema } from '../../src/lib/ask';
 import { knowledgeText, sections, SECTION_IDS } from '../../src/lib/knowledge';
 import { work } from '../../src/data/site';
 
@@ -83,6 +83,25 @@ describe('askGemini', () => {
   it('throws on an API error so the site can fall back', async () => {
     const f = vi.fn(async () => new Response('quota', { status: 429 }));
     await expect(askGemini('q', 'r', 'k', 'm', f as unknown as typeof fetch)).rejects.toThrow('gemini 429');
+  });
+});
+
+describe('askWithFallback', () => {
+  const ok = Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ found: true, answer: 'Yes.', sources: ['top'] }) }] } }] });
+  it('uses the backup model when the main one is overloaded', async () => {
+    const f = vi.fn(async (url: string) => (url.includes('main') ? new Response('busy', { status: 503 }) : ok.clone()));
+    const a = await askWithFallback('q', 'r', 'k', ['main', 'backup'], f as unknown as typeof fetch);
+    expect(a.found).toBe(true);
+    expect(f.mock.calls.map((c) => c[0])).toEqual([expect.stringContaining('models/main:'), expect.stringContaining('models/backup:')]);
+  });
+  it('does not call the backup when the main model answers', async () => {
+    const f = vi.fn(async () => ok.clone());
+    await askWithFallback('q', 'r', 'k', ['main', 'backup'], f as unknown as typeof fetch);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+  it('throws when both fail, so the site falls back to scripted answers', async () => {
+    const f = vi.fn(async () => new Response('busy', { status: 503 }));
+    await expect(askWithFallback('q', 'r', 'k', ['main', 'backup'], f as unknown as typeof fetch)).rejects.toThrow('gemini 503');
   });
 });
 
