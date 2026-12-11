@@ -54,4 +54,39 @@ test.describe('portfolio agent', () => {
     await page.locator('#cb .copy').click();
     await expect(page.locator('#cb .copy')).toHaveText(/Copied|Select/);
   });
+
+  test('free text uses the AI agent and shows its sources @agent', async ({ page }) => {
+    await page.route('**/api/ask', (r) => r.fulfill({ json: { found: true, answer: 'He orchestrates three agents with LangGraph.', sources: [{ id: 'r-document-intelligence-platform', label: 'Document Intelligence Platform' }] } }));
+    await page.getByLabel('Ask a question').fill('Tell me about his agent work');
+    await page.getByLabel('Send').click();
+    await expect(page.locator('#cb .am')).toContainText('three agents with LangGraph');
+    await expect(page.locator('#cb .src')).toHaveText('[1] Document Intelligence Platform');
+    await expect(page.locator('#cb .meta')).toContainText('Gemini');
+    await page.locator('#cb .src').click();
+    await expect(page.locator('#r-document-intelligence-platform')).toBeInViewport();
+  });
+
+  test('AI answers are shown as text, never as HTML @agent', async ({ page }) => {
+    await page.route('**/api/ask', (r) => r.fulfill({ json: { found: true, answer: '<img src=x onerror="window.pwned=1">plain', sources: [{ id: 'top', label: 'Profile & contact' }] } }));
+    await page.getByLabel('Ask a question').fill('anything');
+    await page.getByLabel('Send').click();
+    await expect(page.locator('#cb .am')).toContainText('<img');
+    expect(await page.locator('#cb .am img').count()).toBe(0);
+  });
+
+  test('AI refusal offers an email instead of guessing @agent', async ({ page }) => {
+    await page.route('**/api/ask', (r) => r.fulfill({ json: { found: false, answer: '', sources: [] } }));
+    await page.getByLabel('Ask a question').fill("What's his salary?");
+    await page.getByLabel('Send').click();
+    await expect(page.locator('#cb .am')).toContainText("won't guess");
+    await expect(page.locator('#cb a[href^="mailto:"]')).toBeVisible();
+  });
+
+  test('falls back to scripted answers when the AI is down @agent', async ({ page }) => {
+    await page.route('**/api/ask', (r) => r.fulfill({ status: 502, json: { error: 'upstream' } }));
+    await page.getByLabel('Ask a question').fill('whats his name ?');
+    await page.getByLabel('Send').click();
+    await expect(page.locator('#cb .am')).toContainText('Gogularamanaa S');
+    await expect(page.locator('#cb .um')).toHaveCount(1);
+  });
 });

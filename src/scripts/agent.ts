@@ -1,5 +1,6 @@
-// Portfolio agent UI. Answers are scripted from data/site.ts (agentKB) until the RAG backend ships;
-// the backend will keep the same contract: a tool call, sources, a cited answer and run metadata.
+// Portfolio agent UI. Free-text questions go to the AI agent (/api/ask: Gemini, answering only from
+// the site's own content). Suggestions, the resume action and any AI failure use the scripted answers
+// in data/site.ts (agentKB), so the agent always works.
 import { reduceMotion as reduce, jump } from './ui';
 import { icon } from './icons';
 import { route } from '../lib/route';
@@ -90,10 +91,57 @@ export async function ask(key: string | null, freeText?: string) {
   busy = false;
 }
 
+type AI = { found: boolean; answer: string; sources: { id: string; label: string }[] };
+const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/** Ask the AI agent. Returns false (nothing rendered) if it's unavailable, so the caller can fall back. */
+async function askAI(q: string, key: string | null): Promise<boolean> {
+  if (busy) return true;
+  busy = true;
+  const t0 = performance.now();
+  cb.querySelector('.empty')?.remove();
+  const um = add('', 'um'); um.textContent = q;
+  const th = add('<span class="spark spin">✻</span> Thinking…', 'think');
+  let data: AI | null = null;
+  try {
+    const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, mode }), signal: AbortSignal.timeout(20_000) });
+    if (res.ok) { const j = await res.json(); if (typeof j?.found === 'boolean' && Array.isArray(j.sources)) data = j; }
+  } catch { /* fall through to the scripted agent */ }
+  if (!data) { um.remove(); th.remove(); busy = false; return false; }
+  th.innerHTML = `<span class="spark">✻</span> Thought for ${secs(t0)}`;
+
+  if (!data.found) {
+    add('<div class="tool-h"><span>⚙ <b>search_portfolio</b>({"query": "…"})</span><span>0 results</span></div>', 'tool');
+    const a = add(AV() + '<span class="tx"></span>', 'am');
+    await stream(a.querySelector('.tx') as HTMLElement, "That isn't covered on this site, so I won't guess. You can ask him directly; want me to draft an email?");
+    emailCard(q);
+    add('<span class="ok">✓ grounded · refused to guess</span><span>Gemini</span>', 'meta');
+    busy = false; return true;
+  }
+  const src = data.sources;
+  const n = src.length;
+  const tool = add(`<div class="tool-h"><span>⚙ <b>search_portfolio</b>({"query": "${esc(q.slice(0, 40))}"})</span><span style="color:var(--sage)">✓ ${n} source${n > 1 ? 's' : ''}</span></div><div class="tool-b"></div>`, 'tool');
+  src.forEach(({ id, label }, i) => {
+    const s = document.createElement('button'); s.className = 'src'; s.type = 'button'; s.textContent = `[${i + 1}] ${label}`;
+    s.addEventListener('click', () => jump(id));
+    tool.querySelector('.tool-b')!.appendChild(s);
+  });
+  const a = add(AV() + '<span class="tx"></span>', 'am');
+  const tx = a.querySelector('.tx') as HTMLElement;
+  await stream(tx, esc(data.answer) + src.map((_, i) => `<sup data-s="${i}">[${i + 1}]</sup>`).join(''));
+  tx.querySelectorAll<HTMLElement>('sup').forEach((s) => s.addEventListener('click', () => jump(src[+s.dataset.s!].id)));
+  if (key === 'contact') emailCard(q);
+  add(`<span class="ok">✓ grounded</span><span>${n} source${n > 1 ? 's' : ''}</span><span>Gemini · ${mode === 'e' ? 'engineer' : 'recruiter'} mode</span><span>${secs(t0)}</span>`, 'meta');
+  busy = false; return true;
+}
+
 document.querySelectorAll<HTMLButtonElement>('#sugg button').forEach((b) => b.addEventListener('click', () => ask(b.dataset.k!)));
-$('#askf').addEventListener('submit', (e) => {
+$('#askf').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (busy) return;
   const inp = $('#askin') as HTMLInputElement;
-  const v = inp.value.trim(); if (!v) return; inp.value = '';
-  ask(route(v), v);
+  const v = inp.value.trim().slice(0, 300); if (!v) return; inp.value = '';
+  const key = route(v);
+  if (key === 'cv') { ask(key, v); return; }
+  if (!(await askAI(v, key))) ask(key, v);
 });
