@@ -1,12 +1,12 @@
 {
-  "total": 81,
-  "passed": 81,
+  "total": 88,
+  "passed": 88,
   "tags": {
     "@agent": 11,
     "@smoke": 20,
     "@mobile": 2,
     "@a11y": 2,
     "@graph": 3,
-    "@unit": 43
+    "@unit": 50
   }
 }

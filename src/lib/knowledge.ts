@@ -2,13 +2,15 @@
 // model can never be fed a fact that isn't already on the site. Each block carries the id of the page
 // section it came from; the model cites those ids and the UI turns them into clickable sources.
 import { profile, now, about, work, alsoBuilt, stack, principles } from '../data/site.js';
+import { notes } from '../data/notes.js';
 
-export type Section = { id: string; label: string; text: string };
+/** id: what the model cites. jump: the page section a citation links to (same as id for site sections). */
+export type Section = { id: string; label: string; jump: string; text: string };
 
 const strip = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 export function sections(): Section[] {
-  const out: Section[] = [
+  const out: Omit<Section, 'jump'>[] = [
     {
       id: 'top', label: 'Profile & contact',
       text: [
@@ -55,7 +57,7 @@ export function sections(): Section[] {
       text: [principles.intro, ...principles.items.map((p) => `${p.t}: ${p.d} Example: ${p.e}.`)].join('\n'),
     },
   ];
-  return out;
+  return [...out.map((x) => ({ ...x, jump: x.id })), ...notes];
 }
 
 export const SECTION_IDS = sections().map((s) => s.id);

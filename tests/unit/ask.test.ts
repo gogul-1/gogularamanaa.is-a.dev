@@ -3,12 +3,24 @@ import { describe, expect, it, vi } from 'vitest';
 import { askGemini, askWithFallback, parseAnswer, rateLimiter, systemPrompt, validQuestion, responseSchema } from '../../src/lib/ask';
 import { knowledgeText, sections, SECTION_IDS } from '../../src/lib/knowledge';
 import { work } from '../../src/data/site';
+import { notes } from '../../src/data/notes';
 
 const sectionIds = new Set(['top', 'about', 'work', 'stack', 'agent', 'how', ...work.map((w) => `r-${w.slug}`)]);
 
 describe('knowledge', () => {
-  it('every section id exists on the home page', () => {
-    for (const id of SECTION_IDS) expect(sectionIds.has(id)).toBe(true);
+  it('every section links to a section that exists on the home page', () => {
+    for (const s of sections()) expect(sectionIds.has(s.jump)).toBe(true);
+  });
+  it('section ids are unique', () => {
+    expect(new Set(SECTION_IDS).size).toBe(SECTION_IDS.length);
+  });
+  it('engineering notes never name internal products, services or the client', () => {
+    expect(JSON.stringify(notes)).not.toMatch(/genbooks|\bdams\b|dams-|\bgems\b|gems-|harmony|finopsiq|timeiq|verstela|\bDRA\b|@genworx|https?:\/\//i);
+  });
+  it('the agentic QA demo is labelled a demo and has no unmeasured numbers', () => {
+    const qa = notes.find((n) => n.id === 'n-agentic-qa')!;
+    expect(qa.text).toMatch(/demo/i);
+    expect(qa.text).not.toMatch(/85%|40%|25-30x|30-60 minutes/);
   });
   it('covers every case study and the contact details', () => {
     const k = knowledgeText();
@@ -57,6 +69,10 @@ describe('parseAnswer', () => {
     ['empty answer', JSON.stringify({ found: true, answer: '  ', sources: ['top'] })],
   ])('refuses on %s', (_, raw) => {
     expect(parseAnswer(raw)).toEqual({ found: false, answer: '', sources: [] });
+  });
+  it('a note citation links to its page section', () => {
+    const a = parseAnswer(JSON.stringify({ found: true, answer: 'He used ARQ.', sources: ['n-ingestion'] }));
+    expect(a.sources).toEqual([{ id: 'r-document-intelligence-platform', label: 'Notes · Durable bulk document ingestion' }]);
   });
   it('strips HTML and drops duplicate sources', () => {
     const a = parseAnswer(JSON.stringify({ found: true, answer: '<b>Hi</b><script>x</script>', sources: ['top', 'top'] }));
