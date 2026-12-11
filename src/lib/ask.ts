@@ -6,9 +6,9 @@ export type Mode = 'r' | 'e';
 export type Answer = { found: boolean; answer: string; sources: { id: string; label: string }[] };
 
 export const MAX_QUESTION = 300;
-export const DEFAULT_MODEL = 'gemini-3.8-flash';
+export const DEFAULT_MODEL = 'gemini-3.6-flash';
 /** Used once if the main model is overloaded, rate-limited or slow. */
-export const FALLBACK_MODEL = 'gemini-3.6-flash';
+export const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
 export function systemPrompt(mode: Mode): string {
   return [

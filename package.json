@@ -10,7 +10,9 @@
     "test": "vitest run --reporter=default --reporter=json --outputFile=reports/unit.json",
     "test:e2e": "playwright test",
     "report": "node scripts/report.mjs && rm -rf public/report && cp -r playwright-report public/report",
-    "check": "npm test && npm run build && npm run test:e2e && npm run report && npm run build"
+    "check": "npm test && npm run build && npm run test:e2e && npm run report && npm run build",
+    "api:check": "node scripts/api-check.mjs",
+    "eval": "node scripts/api-check.mjs --eval"
   },
   "dependencies": {
     "astro": "5.18.2"
